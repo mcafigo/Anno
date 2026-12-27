@@ -1,0 +1,388 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archipelago Trade &amp; Atelier</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Cormorant Garamond (Serif), Inter (Sans), JetBrains Mono (Numerals) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#F6F1E7',
+            'parchment-dark': '#ECE3D3',
+            'parchment-card': '#FCF9F2',
+            aegean: '#1F5E78',
+            'aegean-light': '#2E7896',
+            terracotta: '#C85A3B',
+            brass: '#B88A44',
+            sage: '#617A55',
+            ink: '#2C2A26',
+            'ink-muted': '#6B6459',
+            borderline: '#D8CEBC',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Global tactile parchment base */
+    body {
+      background-color: #F6F1E7;
+      color: #2C2A26;
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image:
+        radial-gradient(rgba(184, 138, 68, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(44, 42, 38, 0.04) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tabular numerals for stable counters */
+    .num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Soft terracotta pulse for starved production chains */
+    @keyframes pulse-terracotta {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(200, 90, 59, 0.55);
+      }
+      50% {
+        opacity: 0.7;
+        transform: scale(1.1);
+        box-shadow: 0 0 0 5px rgba(200, 90, 59, 0);
+      }
+    }
+    .pip-starved {
+      background-color: #C85A3B;
+      animation: pulse-terracotta 1.8s ease-in-out infinite;
+    }
+
+    .pip-active {
+      background-color: #617A55;
+      box-shadow: 0 0 0 2px rgba(97, 122, 85, 0.22);
+    }
+
+    .pip-idle {
+      background-color: #C5BBA8;
+    }
+
+    /* Subtle compass wave drift */
+    @keyframes wave-drift {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(6px); }
+      100% { transform: translateX(0px); }
+    }
+    .wave-anim {
+      animation: wave-drift 6s ease-in-out infinite;
+    }
+
+    /* Custom tactile range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #DED5C4;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1F5E78;
+      border: 2px solid #FCF9F2;
+      box-shadow: 0 1px 4px rgba(44, 42, 38, 0.3);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1F5E78;
+      border: 2px solid #FCF9F2;
+      box-shadow: 0 1px 4px rgba(44, 42, 38, 0.3);
+      cursor: pointer;
+    }
+
+    /* Stamp ink impression */
+    .stamp-earned {
+      border-color: #C85A3B;
+      color: #C85A3B;
+      transform: rotate(-2deg);
+      box-shadow: inset 0 0 0 1px rgba(200, 90, 59, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-aegean/20">
+
+  <!-- TOP HEADER BAR -->
+  <header class="sticky top-0 z-30 bg-parchment/95 backdrop-blur-sm border-b border-borderline px-4 py-3 md:px-6">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <!-- Title & Emblem -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-aegean text-parchment-card flex items-center justify-center shrink-0 border border-brass/60 shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="12,5 14.5,12 12,19 9.5,12" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="font-serif text-xl md:text-2xl font-bold leading-tight tracking-tight text-ink truncate">
+            Archipelago Trade &amp; Atelier
+          </h1>
+          <p class="hidden sm:block text-xs text-ink-muted tracking-wide">
+            Olea Isle &amp; Solis Atoll &middot; Autonomous Maritime Ledger
+          </p>
+        </div>
+      </div>
+
+      <!-- Resources & Controls -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <!-- Florins Pill -->
+        <div class="flex items-center gap-1.5 bg-parchment-card border border-brass/50 rounded-full px-3 py-1.5 shadow-sm" title="Treasury Florins">
+          <span class="w-2.5 h-2.5 rounded-full bg-brass"></span>
+          <span id="florins-display" class="num text-sm font-semibold text-ink">120</span>
+          <span class="hidden sm:inline text-xs text-ink-muted font-medium">Fl.</span>
+        </div>
+
+        <!-- Stamps Logbook Button -->
+        <button id="open-stamps-btn" class="flex items-center gap-1.5 bg-parchment-card hover:bg-parchment-dark active:scale-95 transition border border-borderline rounded-full px-3 py-1.5 text-xs font-medium text-ink shadow-sm">
+          <svg class="w-4 h-4 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span class="hidden sm:inline">Stamps</span>
+          <span id="stamps-count" class="num text-terracotta font-semibold">0/4</span>
+        </button>
+
+        <!-- Reset Save Button -->
+        <button id="open-reset-btn" class="p-2 rounded-full bg-parchment-card hover:bg-terracotta/10 hover:text-terracotta active:scale-95 transition border border-borderline text-ink-muted" title="Reset Save">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- OFFLINE CATCH-UP TOAST -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="bg-ink text-parchment-card px-4 py-2 rounded-full shadow-lg text-xs font-medium flex items-center gap-2 border border-brass/50">
+      <span class="w-2 h-2 rounded-full bg-brass"></span>
+      <span id="toast-text">Welcome back!</span>
+    </div>
+  </div>
+
+  <!-- MAIN RESPONSIVE WORKSPACE -->
+  <!-- Mobile (<768px): single column switched by bottom tabs. Desktop (>=768px): split view -->
+  <main class="flex-1 w-full max-w-7xl mx-auto p-3 md:p-5 pb-24 md:pb-6 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
+
+    <!-- LEFT COLUMN: NAUTICAL CHART + VOYAGE STATUS -->
+    <section id="panel-chart" class="md:col-span-6 lg:col-span-6 flex flex-col gap-4">
+      <div class="bg-parchment-card border border-borderline rounded-2xl shadow-sm overflow-hidden">
+        <!-- Chart Header -->
+        <div class="px-4 py-2.5 border-b border-borderline flex items-center justify-between bg-parchment-dark/40">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-ink leading-none">Nautical Chart</h2>
+            <p class="text-[11px] text-ink-muted mt-0.5">Tap an island to inspect its ateliers</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-aegean font-medium bg-aegean/10 px-2.5 py-1 rounded-full border border-aegean/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-aegean animate-pulse"></span>
+            <span id="chart-status-text">La Serena Sailing</span>
+          </div>
+        </div>
+
+        <!-- SVG Illustrated Sea Chart -->
+        <div class="relative w-full aspect-[4/3] sm:aspect-[16/11] bg-[#DCE9EC] select-none overflow-hidden">
+          <svg id="nautical-svg" viewBox="0 0 600 400" class="w-full h-full block">
+            <defs>
+              <!-- Subtle sea vignette -->
+              <radialGradient id="seaGrad" cx="50%" cy="50%" r="70%">
+                <stop offset="0%" stop-color="#E6F0F2" />
+                <stop offset="70%" stop-color="#CFE0E5" />
+                <stop offset="100%" stop-color="#B9CFD6" />
+              </radialGradient>
+              <!-- Parchment island fill -->
+              <linearGradient id="oleaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#EDE4CE" />
+                <stop offset="100%" stop-color="#D8CFAF" />
+              </linearGradient>
+              <linearGradient id="solisGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F0DEC7" />
+                <stop offset="100%" stop-color="#DEB68E" />
+              </linearGradient>
+            </defs>
+
+            <!-- Background Sea -->
+            <rect width="600" height="400" fill="url(#seaGrad)" />
+
+            <!-- Nautical Graticule Grid -->
+            <g stroke="#1F5E78" stroke-opacity="0.12" stroke-width="1">
+              <line x1="150" y1="0" x2="150" y2="400" />
+              <line x1="300" y1="0" x2="300" y2="400" />
+              <line x1="450" y1="0" x2="450" y2="400" />
+              <line x1="0" y1="100" x2="600" y2="100" />
+              <line x1="0" y1="200" x2="600" y2="200" />
+              <line x1="0" y1="300" x2="600" y2="300" />
+            </g>
+
+            <!-- Rhumb Lines from Compass Rose -->
+            <g stroke="#B88A44" stroke-opacity="0.2" stroke-width="0.8" stroke-dasharray="4 4">
+              <line x1="300" y1="335" x2="60" y2="110" />
+              <line x1="300" y1="335" x2="540" y2="110" />
+              <line x1="300" y1="335" x2="300" y2="15" />
+            </g>
+
+            <!-- Gentle Wave Arcs -->
+            <g class="wave-anim" stroke="#1F5E78" stroke-opacity="0.22" fill="none" stroke-width="1.4" stroke-linecap="round">
+              <path d="M70,290 q10,-6 20,0 q10,6 20,0" />
+              <path d="M235,95 q10,-6 20,0 q10,6 20,0" />
+              <path d="M350,245 q10,-6 20,0 q10,6 20,0" />
+              <path d="M470,310 q10,-6 20,0 q10,6 20,0" />
+              <path d="M190,340 q8,-5 16,0 q8,5 16,0" />
+            </g>
+
+            <!-- Dotted Trade Bearing Route (Quadratic Bezier) -->
+            <path id="trade-route-path" d="M 195,180 Q 300,120 410,205" fill="none" stroke="#1F5E78" stroke-width="2.5" stroke-dasharray="7 7" stroke-opacity="0.7" />
+
+            <!-- Compass Rose -->
+            <g transform="translate(300, 335)">
+              <circle r="28" fill="#F6F1E7" fill-opacity="0.65" stroke="#B88A44" stroke-width="1.2" />
+              <circle r="22" fill="none" stroke="#B88A44" stroke-width="0.6" stroke-dasharray="2 2" />
+              <polygon points="0,-24 4,0 0,24 -4,0" fill="#1F5E78" />
+              <polygon points="-24,0 0,-4 24,0 0,4" fill="#B88A44" />
+              <text x="0" y="-32" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="12" font-weight="700" fill="#2C2A26">N</text>
+            </g>
+
+            <!-- ISLAND 1: OLEA ISLE (Left) -->
+            <g id="svg-island-olea" class="cursor-pointer transition-transform hover:scale-[1.02]" style="transform-origin: 140px 185px;">
+              <!-- Coastal shallows -->
+              <path d="M55,190 C50,130 95,95 150,105 C205,115 225,155 215,205 C205,250 155,270 110,255 C65,240 58,220 55,190 Z" fill="#A9CDD4" opacity="0.65" />
+              <!-- Landmass -->
+              <path id="olea-outline" d="M68,188 C64,138 100,110 148,118 C192,126 208,160 200,200 C192,238 152,252 114,240 C78,228 70,210 68,188 Z" fill="url(#oleaGrad)" stroke="#617A55" stroke-width="2" />
+              <!-- Topographic contour lines -->
+              <path d="M90,185 C88,155 112,135 142,140 C172,145 182,168 176,195 C170,218 144,228 118,220 C98,214 92,200 90,185 Z" fill="none" stroke="#617A55" stroke-opacity="0.35" stroke-width="1" />
+              <!-- Tiny olive groves dots -->
+              <circle cx="118" cy="160" r="5" fill="#617A55" opacity="0.8" />
+              <circle cx="132" cy="154" r="4" fill="#617A55" opacity="0.7" />
+              <circle cx="126" cy="170" r="4.5" fill="#617A55" opacity="0.75" />
+              <!-- Tiny terracotta roof atelier -->
+              <rect x="148" y="176" width="12" height="9" rx="1" fill="#FCF9F2" stroke="#2C2A26" stroke-width="1" />
+              <polygon points="146,176 154,169 162,176" fill="#C85A3B" />
+              <!-- Label Banner -->
+              <g transform="translate(135, 275)">
+                <rect x="-56" y="-12" width="112" height="24" rx="12" fill="#FCF9F2" stroke="#617A55" stroke-width="1.3" />
+                <text text-anchor="middle" y="4" font-family="Cormorant Garamond, serif" font-size="14" font-weight="700" fill="#2C2A26">Olea Isle</text>
+              </g>
+              <text id="svg-olea-tier" x="135" y="302" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#1F5E78">Tier 1 &middot; Harbourfolk</text>
+            </g>
+
+            <!-- ISLAND 2: SOLIS ATOLL (Right) -->
+            <g id="svg-island-solis" class="cursor-pointer transition-transform hover:scale-[1.02]" style="transform-origin: 465px 205px;">
+              <!-- Coastal shallows -->
+              <path d="M390,205 C395,148 440,122 490,132 C540,142 560,192 542,238 C525,278 470,290 428,270 C395,255 386,232 390,205 Z" fill="#A9CDD4" opacity="0.65" />
+              <!-- Landmass -->
+              <path id="solis-outline" d="M402,205 C406,158 444,136 486,144 C526,152 542,192 528,230 C514,264 470,274 434,258 C406,245 398,225 402,205 Z" fill="url(#solisGrad)" stroke="#C85A3B" stroke-width="2" />
+              <!-- Contour lines -->
+              <path d="M424,205 C428,175 452,158 480,164 C506,170 518,196 508,222 C498,242 468,250 444,238 C428,230 422,218 424,205 Z" fill="none" stroke="#C85A3B" stroke-opacity="0.35" stroke-width="1" />
+              <!-- Volcanic peak & citrus terrace -->
+              <polygon points="480,172 496,202 464,202" fill="#C85A3B" opacity="0.7" />
+              <circle cx="445" cy="195" r="4.5" fill="#B88A44" opacity="0.85" />
+              <circle cx="454" cy="208" r="4" fill="#B88A44" opacity="0.8" />
+              <!-- Lighthouse / Atelier -->
+              <rect x="430" y="218" width="11" height="8" rx="1" fill="#FCF9F2" stroke="#2C2A26" stroke-width="1" />
+              <polygon points="428,218 435.5,212 443,218" fill="#1F5E78" />
+              <!-- Label Banner -->
+              <g transform="translate(468, 294)">
+                <rect x="-56" y="-12" width="112" height="24" rx="12" fill="#FCF9F2" stroke="#C85A3B" stroke-width="1.3" />
+                <text text-anchor="middle" y="4" font-family="Cormorant Garamond, serif" font-size="14" font-weight="700" fill="#2C2A26">Solis Atoll</text>
+              </g>
+              <text id="svg-solis-tier" x="468" y="321" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#1F5E78">Tier 1 &middot; Harbourfolk</text>
+            </g>
+
+            <!-- ANIMATED SCHOONER: LA SERENA -->
+            <g id="svg-ship" transform="translate(195, 180)">
+              <!-- Wake ripple -->
+              <ellipse cx="0" cy="8" rx="18" ry="6" fill="#FFFFFF" opacity="0.55" />
+              <!-- Hull -->
+              <path d="M-16,2 L16,2 L11,10 L-11,10 Z" fill="#2C2A26" stroke="#B88A44" stroke-width="1.2" />
+              <!-- Mast & Sails -->
+              <line x1="0" y1="2" x2="0" y2="-22" stroke="#2C2A26" stroke-width="1.5" />
+              <path d="M0,-20 Q12,-11 1,0 Z" fill="#FCF9F2" stroke="#D8CEBC" stroke-width="0.9" />
+              <path d="M-1,-16 Q-10,-8 -1,0 Z" fill="#F2EAD9" stroke="#D8CEBC" stroke-width="0.9" />
+              <!-- Brass pennant -->
+              <polygon points="0,-22 7,-19.5 0,-17" fill="#C85A3B" />
+              <!-- Cargo pips container (updated via JS) -->
+              <g id="svg-ship-cargo" transform="translate(0, 18)"></g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Ship Live Readout Strip -->
+        <div class="px-4 py-3 border-t border-borderline bg-parchment-card flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-serif text-base font-bold text-ink">La Serena</span>
+            <span id="ship-heading-badge" class="bg-parchment-dark text-ink-muted px-2 py-0.5 rounded-full font-medium">Heading to Solis Atoll</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-ink-muted">Cargo: <strong id="ship-cargo-count" class="num text-ink">0/12</strong></span>
+            <span class="text-ink-muted">Speed: <strong id="ship-speed-readout" class="num text-ink">Lv.1</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Warehouse Snapshot Cards (Always visible under chart on desktop & chart tab) -->
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="selectIsland('olea')" id="card-snap-olea" class="text-left bg-parchment-card border-2 border-sage/70 rounded-xl p-3 shadow-sm transition hover:border-sage">
+          <div class="flex items-center justify-between">
+            <span class="font-serif font-bold text-base text-ink">Olea Isle</span>
+            <span id="snap-olea-tier" class="num text-[11px] bg-sage/15 text-sage px-2 py-0.5 rounded-full font-semibold">T1</span>
+          </div>
+          <div class="mt-2 h-1.5 bg-parchment-dark rounded-full overflow-hidden">
+            <div id="snap-olea-bar" class="h-full bg-sage transition-all duration-500" style="width: 15%"></div>
+          </div>
+          <p id="snap-olea-demand" class="text-[11px] text-ink-muted mt-1.5 truncate">Wants: Cordial &amp; Salt</p>
+        </button>
+
+        <button onclick="selectIsland('solis')" id="card-snap-solis" class="text-left bg-parchment-card border border-borderline rounded-xl p-3 shadow-sm transition hover:border-terracotta">
+          <div class="flex items-center justify-between">
+            <span class="font-serif font-bold text-base text-ink">Solis Atoll</span>
+            <span id="snap-solis-tier" class="num text-[11px] bg-terracotta/15 text-terracotta px-2 py-0.5 rounded-full font-semibold">T1</span>
+          </div>
+          <div class="mt-2 h-1.5 bg-parchment-dark rounded-full overflow-hidden">
+            <div id="snap-solis-bar" class="h-full bg-terracotta transition-all duration-500" style="width: 10%"></div>
+          </div>
+          <p id="snap-solis-demand" class="text-[11px] text-ink-muted mt-1.5 truncate">Wants: Oil &amp; Jars</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: MANAGEMENT MATRIX (ISLANDS & ROUTE) -->
+    <section class="md:col-span-6 lg:col-span-6 flex flex-col gap-4">
+
+      <!-- Desktop Right-Panel Sub-Tabs (Hidden on mobile where bottom nav switches views) -->
+      <div class="hidden md:flex bg-parchment-dark/60 p-1 rounded-xl border border-borderline gap-1">
+        <button id="desk-tab-islands" onclick="setRightTab('islands')" class="flex-1 py-2 px-3 rounded-lg text-sm f
