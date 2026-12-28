@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Archipelago Trade & Atelier</title>
+  <meta name="theme-color" content="#1F5E78" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F5E78'/%3E%3Cpath d='M32 10L48 40H32V10Z' fill='%23F6F1E7'/%3E%3Cpath d='M30 16L18 40H30V16Z' fill='%23E8DEC8'/%3E%3Cpath d='M12 44H52L46 52H18L12 44Z' fill='%23B88A44'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --parchment: #F6F1E7;
+      --parchment-dark: #EAE2D3;
+      --card: #FCF9F3;
+      --sea: #1F5E78;
+      --sea-light: #2B7796;
+      --sea-pale: #DCE9EE;
+      --terracotta: #C85A3B;
+      --brass: #B88A44;
+      --sage: #617A55;
+      --ink: #2C2A26;
+      --ink-muted: #665F54;
+      --border: #D5C9B3;
+      --shadow: 0 2px 10px rgba(44, 42, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--parchment);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono {
+      font-family: "Courier New", Courier, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Header */
+    header {
+      background: var(--sea);
+      color: var(--parchment);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--brass);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.03em;
+      font-weight: normal;
+    }
+
+    .brand span {
+      font-size: 0.72rem;
+      color: #D7E6EC;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-pill {
+      background: rgba(246, 241, 231, 0.14);
+      border: 1px solid rgba(246, 241, 231, 0.3);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--parchment);
+      border: 1px solid rgba(246, 241, 231, 0.45);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(246, 241, 231, 0.15);
+    }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 14px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding-bottom: 76px;
+    }
+
+    @media (min-width: 820px) {
+      main {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+        padding: 18px;
+        padding-bottom: 24px;
+      }
+      .mobile-tabs {
+        display: none !important;
+      }
+      .panel {
+        display: block !important;
+      }
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--parchment-dark);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--sea);
+      letter-spacing: 0.02em;
+    }
+
+    /* Sea Chart */
+    .chart-wrap {
+      background: #E7EFF2;
+      border: 1px solid #B7CAD1;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    svg#seaChart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .route-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .island-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .island-tab {
+      background: var(--parchment-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .island-tab.active {
+      background: var(--card);
+      border: 2px solid var(--sea);
+    }
+
+    .island-tab .name {
+      font-weight: bold;
+      font-size: 0.95rem;
+      color: var(--sea);
+    }
+
+    .island-tab .tier {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Inventory & Workshops */
+    .stock-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stock-item {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .stock-label {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stock-val {
+      font-size: 1rem;
+      font-weight: bold;
+      margin-top: 2px;
+    }
+
+    .workshop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workshop-row {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ws-info {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .ws-name {
+      font-size: 0.92rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pip {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--sage);
+    }
+
+    .pip.starved {
+      background: var(--terracotta);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    .pip.paused {
+      background: #9E9689;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    .ws-recipe {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .ws-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      background: var(--sea);
+      color: var(--parchment);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--sea-light);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-brass {
+      background: var(--brass);
+      color: #fff;
+    }
+
+    .btn-toggle {
+      background: var(--parchment-dark);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* Demand Basket */
+    .demand-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .demand-chip {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--parchment);
+    }
+
+    .demand-chip.met {
+      background: #E8F0E5;
+      border-color: var(--sage);
+      color: #364B2E;
+    }
+
+    .demand-chip.short {
+      background: #F8E8E3;
+      border-color: var(--terracotta);
+      color: #7D301A;
+    }
+
+    /* Route Config */
+    .route-stop {
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .route-stop label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .route-stop select,
+    .route-stop input[type="range"] {
+      width: 100%;
+    }
+
+    .route-stop select {
+      padding: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 2px;
+    }
+
+    .ship-upgrades {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Mobile Bottom Tabs */
+    .mobile-tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      z-index: 30;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 10px 6px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border-top: 3px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--sea);
+      font-weight: bold;
+      border-top-color: var(--sea);
+      background: var(--parchment);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 42, 38, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 2px solid var(--brass);
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .stamp {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: var(--parchment);
+      opacity: 0.6;
+    }
+
+    .stamp.earned {
+      border-style: solid;
+      border-color: var(--terracotta);
+      background: #FBF3F0;
+      opacity: 1;
+    }
+
+    .stamp .stamp-title {
+      font-weight: bold;
+      font-size: 0.85rem;
+      color: var(--terracotta);
+    }
+
+    .stamp .stamp-desc {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--parchment);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .subtle-note {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Archipelago Trade &amp; Atelier</h1>
+      <span class="sans">Mediterranean &amp; Spice-Route Ledger</span>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill mono" title="Florins">
+        <span style="color:#F0C975;">&#9733;</span>
+        <span id="florinsDisplay">120</span> Fl
+      </div>
+      <button class="btn-ghost sans" id="stampsBtn">Stamps (<span id="stampCount">0</span>/4)</button>
+      <button class="btn-ghost sans" id="resetBtn" title="Reset progress">Reset</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT COLUMN (Chart + Route) -->
+    <div class="panel active" id="panel-chart">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Sea Chart &amp; Fleet</h2>
+          <span class="sans mono" style="font-size:0.78rem; color:var(--ink-muted);" id="vesselStatusText">Sailing to Solis Atoll</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="seaChart" viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="waves" width="40" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0 10 Q10 5 20 10 T40 10" fill="none" stroke="#CEDDE3" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="560" height="280" fill="url(#waves)" />
+            <!-- Compass Rose -->
+            <g transform="translate(500, 46)" opacity="0.55">
+              <circle r="22" fill="none" stroke="#1F5E78" stroke-width="1" />
+              <path d="M0 -24 L4 0 L0 24 L-4 0 Z" fill="#1F5E78" />
+              <path d="M-24 0 L0 -4 L24 0 L0 4 Z" fill="#B88A44" />
+              <text x="0" y="-28" text-anchor="middle" font-size="9" fill="#1F5E78" font-family="Georgia">N</text>
+            </g>
+            <!-- Dotted Trade Route -->
+            <line x1="125" y1="168" x2="430" y2="108" stroke="#1F5E78" stroke-width="2" stroke-dasharray="6,6" opacity="0.7" />
+            <!-- Olea Isle -->
+            <g class="island-node" onclick="selectIsland('olea')" style="cursor:pointer;">
+              <ellipse cx="120" cy="172" rx="68" ry="44" fill="#D5C8A8" stroke="#B8A985" stroke-width="2" />
+              <ellipse cx="116" cy="166" rx="48" ry="28" fill="#617A55" opacity="0.82" />
+              <circle cx="152" cy="162" r="5" fill="#C85A3B" />
+              <text x="120" y="234" text-anchor="middle" font-size="13" font-weight="bold" fill="#1F5E78" font-family="Georgia">Olea Isle</text>
+              <text id="chartOleaTier" x="120" y="249" text-anchor="middle" font-size="10" fill="#665F54" font-family="sans-serif">Harbourfolk</text>
+            </g>
+            <!-- Solis Atoll -->
+            <g class="island-node" onclick="selectIsland('solis')" style="cursor:pointer;">
+              <ellipse cx="435" cy="110" rx="64" ry="40" fill="#DEC89E" stroke="#C4AB7C" stroke-width="2" />
+              <ellipse cx="439" cy="105" rx="40" ry="24" fill="#C85A3B" opacity="0.78" />
+              <circle cx="400" cy="114" r="5" fill="#1F5E78" />
+              <text x="435" y="168" text-anchor="middle" font-size="13" font-weight="bold" fill="#1F5E78" font-family="Georgia">Solis Atoll</text>
+              <text id="chartSolisTier" x="435" y="183" text-anchor="middle" font-size="10" fill="#665F54" font-family="sans-serif">Harbourfolk</text>
+            </g>
+            <!-- Animated Vessel: La Serena -->
+            <g id="shipSprite" transform="translate(125, 168)">
+              <path d="M-12 2 L12 2 L8 9 L-8 9 Z" fill="#B88A44" stroke="#2C2A26" stroke-width="1" />
+              <path d="M-2 2 L-2 -15 L10 0 Z" fill="#F6F1E7" stroke="#2C2A26" stroke-width="0.9" />
+              <circle id="cargoPip" cx="-5" cy="0" r="3" fill="#C85A3B" opacity="0" />
+              <text x="0" y="22" text-anchor="middle" font-size="9" fill="#2C2A26" font-family="Georgia" font-style="italic">La Serena</text>
+            </g>
+          </svg>
+        </div>
+        <div class="route-status sans">
+          <div>Cargo: <span class="mono" id="shipCargoText">Empty</span></div>
+          <div>Progress: <span class="mono" id="shipProgressText">0%</span></div>
+        </div>
+      </div>
+
+      <!-- Trade Route Configurator -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Trade Route: <em>La Serena</em></h2>
+          <span class="sans" style="font-size:0.75rem; color:var(--ink-muted);">Cap: <strong id="shipCapDisplay">12</strong> | Spd: <strong id="shipSpeedDisplay">1.0x</strong></span>
+        </div>
+
+        <div class="route-stop sans">
+          <label for="oleaGood">At <strong>Olea Isle</strong>, load:</label>
+          <select id="oleaGood"></select>
+          <div class="slider-row">
+            <span>Reserve at Olea Isle (keep at least)</span>
+            <strong class="mono" id="oleaReserveVal">10</strong>
+          </div>
+          <input type="range" id="oleaReserve" min="0" max="30" step="1" />
+        </div>
+
+        <div class="route-stop sans">
+          <label for="solisGood">At <strong>Solis Atoll</strong>, load:</label>
+          <select id="solisGood"></select>
+          <div class="slider-row">
+            <span>Reserve at Solis Atoll (keep at least)</span>
+            <strong class="mono" id="solisReserveVal">10</strong>
+          </div>
+          <input type="range" id="solisReserve" min="0" max="30" step="1" />
+        </div>
+
+        <div class="ship-upgrades sans">
+          <button class="btn" id="upgradeHoldBtn">Expand Hold (+6)</button>
+          <button class="btn btn-brass" id="upgradeSailsBtn">Trim Sails (+25% spd)</button>
+        </div>
+        <div class="subtle-note sans">Destination ports automatically stop receiving a good once warehouse stock reaches 40.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN (Active Island / Production Chains) -->
+    <div class="panel" id="panel-islands">
+      <div class="island-selector">
+        <button class="island-tab active" id="tabOlea" onclick="selectIsland('olea')">
+          <div class="name">Olea Isle</div>
+          <div class="tier sans" id="tabOleaTier">Tier 1 · Harbourfolk</div>
+        </button>
+        <button class="island-tab" id="tabSolis" onclick="selectIsland('solis')">
+          <div class="name">Solis Atoll</div>
+          <div class="tier sans" id="tabSolisTier">Tier 1 · Harbourfolk</div>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="islandTitle">Olea Isle — Warehouse</h2>
+          <span class="sans" style="font-size:0.78rem; color:var(--sage);" id="islandIncomeText">+2 Fl/s</span>
+        </div>
+        <div class="stock-grid mono" id="stockGrid"></div>
+
+        <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--parchment-dark);">
+          <div class="sans" style="font-size:0.78rem; color:var(--ink-muted);">
+            Resident Demand (<strong id="demandTierName">Harbourfolk</strong>):
+          </div>
+          <div class="demand-list sans" id="demandList"></div>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="sans" style="font-size:0.75rem; color:var(--ink-muted);" id="tierNote">Supply all goods to unlock next tier.</span>
+            <button class="btn btn-brass sans" id="upgradeTierBtn">Advance Tier</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Ateliers &amp; Production Chains</h2>
+          <span class="sans" style="font-size:0.74rem; color:var(--ink-muted);">Green = Flowing · Terracotta = Missing input</span>
+        </div>
+        <div class="workshop-list" id="workshopList"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-tabs sans">
+    <button class="tab-btn active" onclick="switchMobileTab('chart', this)">Sea Chart</button>
+    <button class="tab-btn" onclick="switchMobileTab('islands', this)">Islands</button>
+    <button class="tab-btn" onclick="openStampsModal()">Stamps</button>
+  </nav>
+
+  <!-- Stamps Modal -->
+  <div class="modal-backdrop" id="stampsModal">
+    <div class="modal">
+      <div class="card-header">
+        <h2 class="card-title">Harbour Stamps Logbook</h2>
+        <button class="btn btn-toggle sans" onclick="closeStampsModal()">Close</button>
+      </div>
+      <div class="stamp-grid sans" id="stampGrid"></div>
+      <div class="subtle-note sans" style="text-align:center;">Progress saves automatically in your browser.</div>
+    </div>
+  </div>
+
+  <div class="toast sans" id="toast"></div>
+
+  <script>
+    const SAVE_KEY = "archipelago_trade_atelier_v1";
+    const MAX_STOCK = 40;
+
+    const GOODS = {
+      olives: { name: "Olives", icon: "●", color: "#617A55" },
+      clay: { name: "Clay", icon: "■", color: "#B87A56" },
+      herbs: { name: "Wild Herbs", icon: "✦", color: "#4E8264" },
+      oliveOil: { name: "Olive Oil", icon: "◆", color: "#B88A44" },
+      jars: { name: "Apothecary Jars", icon: "⬟", color: "#C85A3B" },
+      citrus: { name: "Citrus", icon: "◉", color: "#D98A2B" },
+      saffron: { name: "Saffron", icon: "✶", color: "#C4452D" },
+      stone: { name: "Volcanic Stone", icon: "▲", color: "#665F54" },
+      cordial: { name: "Citrus Cordial", icon: "◈", color: "#E09F3E" },
+      ceramics: { name: "Spiced Ceramics", icon: "⬢", color: "#1F5E78" }
+    };
+
+    const TIERS = [
+      {
+        name: "Harbourfolk",
+        income: 2,
+        cost: 0,
+        oleaDemand: ["olives"],
+        solisDemand: ["citrus"]
+      },
+      {
+        name: "Artisans",
+        income: 5,
+        cost: 140,
+        oleaDemand: ["oliveOil", "jars"],
+        solisDemand: ["cordial", "oliveOil"]
+      },
+      {
+        name: "Curators",
+        income: 10,
+        cost: 320,
+        oleaDemand: ["jars", "ceramics"],
+        solisDemand: ["cordial", "ceramics"]
+      }
+    ];
+
+    const WORKSHOP_DEFS = {
+      olea: [
+        { id: "olive_grove", name: "Olive Grove", out: "olives", outQty: 1, in: {}, baseCost: 30 },
+        { id: "clay_pit", name: "Clay Pit", out: "clay", outQty: 1, in: {}, baseCost: 35 },
+        { id: "herb_garden", name: "Herb Garden", out: "herbs", outQty: 1, in: {}, baseCost: 35 },
+        { id: "oil_press", name: "Olive Press", out: "oliveOil", outQty: 1, in: { olives: 1 }, baseCost: 55 },
+        { id: "apothecary", name: "Apothecary Atelier", out: "jars", outQty: 1, in: { clay: 1, herbs: 1 }, baseCost: 75 }
+      ],
+      solis: [
+        { id: "citrus_grove", name: "Citrus Terrace", out: "citrus", outQty: 1, in: {}, baseCost: 30 },
+        { id: "saffron_field", name: "Saffron Beds", out: "saffron", outQty: 1, in: {}, baseCost: 40 },
+        { id: "stone_quarry", name: "Volcanic Quarry", out: "stone", outQty: 1, in: {}, baseCost: 40 },
+        { id: "cordial_house", name: "Cordial House", out: "cordial", outQty: 1, in: { citrus: 1, herbs: 1 }, baseCost: 65 },
+        { id: "kiln", name: "Ceramic Kiln", out: "ceramics", outQty: 1, in: { clay: 1, saffron: 1, stone: 1 }, baseCost: 95 }
+      ]
+    };
+
+    const STAMPS = [
+      { id: "first_voyage", title: "First Crossing", desc: "Complete 1 cargo delivery." },
+      { id: "artisan_port", title: "Artisan Charter", desc: "Reach Tier 2 on either island." },
+      { id: "balanced_loop", title: "Steady Winds", desc: "Reach Tier 2 on both islands." },
+      { id: "curator_house", title: "Master Atelier", desc: "Reach Tier 3 (Curators) on an island." }
+    ];
+
+    function defaultState() {
+      return {
+        florins: 120,
+        lastSaved: Date.now(),
+        selectedIsland: "olea",
+        deliveries: 0,
+        stamps: {},
+        islands: {
+          olea: {
+            tier: 0,
+            stock: { olives: 12, clay: 10, herbs: 10, oliveOil: 4, jars: 2, citrus: 0, saffron: 0, stone: 0, cordial: 0, ceramics: 0 },
+            workshops: {
+              olive_grove: { level: 1, active: true },
+              clay_pit: { level: 1, active: true },
+              herb_garden: { level: 1, active: true },
+              oil_press: { level: 1, active: true },
+              apothecary: { level: 1, active: true }
+            }
+          },
+          solis: {
+            tier: 0,
+            stock: { olives: 0, clay: 0, herbs: 0, oliveOil: 0, jars: 0, citrus: 12, saffron: 8, stone: 8, cordial: 2, ceramics: 0 },
+            workshops: {
+              citrus_grove: { level: 1, active: true },
+              saffron_field: { level: 1, active: true },
+              stone_quarry: { level: 1, active: true },
+              cordial_house: { level: 1, active: true },
+              kiln: { level: 1, active: true }
+            }
+          }
+        },
+        ship: {
+          from: "olea",
+          to: "solis",
+          progress: 0,
+          capacity: 12,
+          speedLevel: 1,
+          cargo: null,
+          route: {
+            oleaGood: "herbs",
+            oleaReserve: 6,
+            solisGood: "saffron",
+            solisReserve: 6
+          }
+        }
+      };
+    }
+
+    let state = loadState();
+    let workshopStatus = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.islands || !parsed.ship) return defaultState();
+        return parsed;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      state.lastSaved = Date.now();
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function simulateTick(dtSec) {
+      ["olea", "solis"].forEach(isleId => {
+        const isle = state.islands[isleId];
+        WORKSHOP_DEFS[isleId].forEach(def => {
+          const ws = isle.workshops[def.id];
+          if (!ws.active) {
+            workshopStatus[def.id] = "paused";
+            return;
+          }
+          const rate = 0.28 * ws.level * dtSec;
+          const outKey = def.out;
+          if ((isle.stock[outKey] || 0) >= MAX_STOCK) {
+            workshopStatus[def.id] = "full";
+            return;
+          }
+          let canRun = true;
+          for (const [inp, qty] of Object.entries(def.in)) {
+            if ((isle.stock[inp] || 0) < qty * rate) {
+              canRun = false;
+              break;
+            }
+          }
+          if (!canRun) {
+            workshopStatus[def.id] = "starved";
+            return;
+          }
+          for (const [inp, qty] of Object.entries(def.in)) {
+            isle.stock[inp] = Math.max(0, isle.stock[inp] - qty * rate);
+          }
+          isle.stock[outKey] = Math.min(MAX_STOCK, (isle.stock[outKey] || 0) + def.outQty * rate);
+          workshopStatus[def.id] = "running";
+        });
+
+        const tier = TIERS[isle.tier];
+        const demand = isleId === "olea" ? tier.oleaDemand : tier.solisDemand;
+        const metAll = demand.every(g => (isle.stock[g] || 0) >= 1);
+        const mult = metAll ? 1 : 0.45;
+        state.florins += tier.income * mult * dtSec;
+      });
+
+      const speedMult = 1 + (state.ship.speedLevel - 1) * 0.25;
+      const tripDuration = 9 / speedMult;
+      state.ship.progress += dtSec / tripDuration;
+
+      if (state.ship.progress >= 1) {
+        state.ship.progress = 0;
+        arriveAtPort(state.ship.to);
+      }
+
+      checkStamps();
+    }
+
+    function arriveAtPort(portId) {
+      const isle = state.islands[portId];
+      if (state.ship.cargo && state.ship.cargo.qty > 0) {
+        const g = state.ship.cargo.good;
+        const space = Math.max(0, MAX_STOCK - (isle.stock[g] || 0));
+        const dropped = Math.min(space, state.ship.cargo.qty);
+        isle.stock[g] = (isle.stock[g] || 0) + dropped;
+        if (dropped > 0) {
+          state.deliveries += 1;
+          state.florins += Math.round(dropped * 1.5);
+        }
+        state.ship.cargo = null;
+      }
+
+      const nextPort = portId === "olea" ? "solis" : "olea";
+      const good = portId === "olea" ? state.ship.route.oleaGood : state.ship.route.solisGood;
+      const reserve = portId === "olea" ? state.ship.route.oleaReserve : state.ship.route.solisReserve;
+
+      if (good && good !== "none") {
+        const available = Math.max(0, Math.floor((isle.stock[good] || 0) - reserve));
+        const destSpace = Math.max(0, Math.floor(MAX_STOCK - (state.islands[nextPort].stock[good] || 0)));
+        const loadQty = Math.min(available, state.ship.capacity, destSpace);
+        if (loadQty > 0) {
+          isle.stock[good] -= loadQty;
+          state.ship.cargo = { good, qty: loadQty };
+        }
+      }
+
+      state.ship.from = portId;
+      state.ship.to = nextPort;
+    }
+
+    function checkStamps() {
+      const earn = (id, title) => {
+        if (!state.stamps[id]) {
+          state.stamps[id] = true;
+          showToast(`Harbour Stamp earned: ${title}`);
+        }
+      };
+      if (state.deliveries >= 1) earn("first_voyage", "First Crossing");
+      if (state.islands.olea.tier >= 1 || state.islands.solis.tier >= 1) earn("artisan_port", "Artisan Charter");
+      if (state.islands.olea.tier >= 1 && state.islands.solis.tier >= 1) earn("balanced_loop", "Steady Winds");
+      if (state.islands.olea.tier >= 2 || state.islands.solis.tier >= 2) earn("curator_house", "Master Atelier");
+    }
+
+    function selectIsland(id) {
+      state.selectedIsland = id;
+      document.getElementById("tabOlea").classList.toggle("active", id === "olea");
+      document.getElementById("tabSolis").classList.toggle("active", id === "solis");
+      renderUI();
+      if (window.innerWidth < 820) {
+        switchMobileTab("islands", document.querySelectorAll(".tab-btn")[1]);
+      }
+    }
+
+    function switchMobileTab(panelId, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + panelId).classList.add("active");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function populateRouteSelects() {
+      const opts = `<option value="none">— Sail empty —</option>` +
+        Object.entries(GOODS).map(([k, v]) => `<option value="${k}">${v.icon} ${v.name}</option>`).join("");
+      const oSel = document.getElementById("oleaGood");
+      const sSel = document.getElementById("solisGood");
+      oSel.innerHTML = opts;
+      sSel.innerHTML = opts;
+      oSel.value = state.ship.route.oleaGood;
+      sSel.value = state.ship.route.solisGood;
+
+      oSel.onchange = () => { state.ship.route.oleaGood = oSel.value; saveState(); };
+      sSel.onchange = () => { state.ship.route.solisGood = sSel.value; saveState(); };
+
+      const oRes = document.getElementById("oleaReserve");
+      const sRes = document.getElementById("solisReserve");
+      oRes.value = state.ship.route.oleaReserve;
+      sRes.value = state.ship.route.solisReserve;
+      document.getElementById("oleaReserveVal").textContent = oRes.value;
+      document.getElementById("solisReserveVal").textContent = sRes.value;
+
+      oRes.oninput = () => {
+        state.ship.route.oleaReserve = Number(oRes.value);
+        document.getElementById("oleaReserveVal").textContent = oRes.value;
+        saveState();
+      };
+      sRes.oninput = () => {
+        state.ship.route.solisReserve = Number(sRes.value);
+        document.getElementById("solisReserveVal").textContent = sRes.value;
+        saveState();
+      };
+    }
+
+    function renderUI() {
+      document.getElementById("florinsDisplay").textContent = Math.floor(state.florins);
+      document.getElementById("stampCount").textContent = Object.keys(state.stamps).length;
+
+      const p = Math.min(1, Math.max(0, state.ship.progress));
+      const x1 = state.ship.from === "olea" ? 125 : 430;
+      const y1 = state.ship.from === "olea" ? 168 : 108;
+      const x2 = state.ship.to === "olea" ? 125 : 430;
+      const y2 = state.ship.to === "olea" ? 168 : 108;
+      const sx = x1 + (x2 - x1) * p;
+      const sy = y1 + (y2 - y1) * p;
+      document.getElementById("shipSprite").setAttribute("transform", `translate(${sx.toFixed(1)}, ${sy.toFixed(1)})`);
+
+      const pip = document.getElementById("cargoPip");
+      if (state.ship.cargo && state.ship.cargo.qty > 0) {
+        pip.setAttribute("opacity", "1");
+        pip.setAttribute("fill", GOODS[state.ship.cargo.good].color);
+        document.getElementById("shipCargoText").textContent = `${state.ship.cargo.qty} ${GOODS[state.ship.cargo.good].name}`;
+      } else {
+        pip.setAttribute("opacity", "0");
+        document.getElementById("shipCargoText").textContent = "Empty";
+      }
+
+      document.getElementById("vesselStatusText").textContent = `Sailing to ${state.ship.to === "olea" ? "Olea Isle" : "Solis Atoll"}`;
+      document.getElementById("shipProgressText").textContent = `${Math.round(p * 100)}%`;
+
+      document.getElementById("shipCapDisplay").textContent = state.ship.capacity;
+      document.getElementById("shipSpeedDisplay").textContent = `${(1 + (state.ship.speedLevel - 1) * 0.25).toFixed(2)}x`;
+
+      const holdCost = Math.round(60 * (state.ship.capacity / 6 - 1));
+      const sailCost = Math.round(70 * state.ship.speedLevel);
+      const holdBtn = document.getElementById("upgradeHoldBtn");
+      const sailBtn = document.getElementById("upgradeSailsBtn");
+      holdBtn.textContent = `Expand Hold (+6) · ${holdCost} Fl`;
+      sailBtn.textContent = `Trim Sails (+25%) · ${sailCost} Fl`;
+      holdBtn.disabled = state.florins < holdCost;
+      sailBtn.disabled = state.florins < sailCost;
+
+      const oTier = TIERS[state.islands.olea.tier];
+      const sTier = TIERS[state.islands.solis.tier];
+      document.getElementById("chartOleaTier").textContent = oTier.name;
+      document.getElementById("chartSolisTier").textContent = sTier.name;
+      document.getElementById("tabOleaTier").textContent = `Tier ${state.islands.olea.tier + 1} · ${oTier.name}`;
+      document.getElementById("tabSolisTier").textContent = `Tier ${state.islands.solis.tier + 1} · ${sTier.name}`;
+
+      const isleId = state.selectedIsland;
+      const isle = state.islands[isleId];
+      const tier = TIERS[isle.tier];
+      document.getElementById("islandTitle").textContent = `${isleId === "olea" ? "Olea Isle" : "Solis Atoll"} — Warehouse`;
+
+      const demand = isleId === "olea" ? tier.oleaDemand : tier.solisDemand;
+      const metAll = demand.every(g => (isle.stock[g] || 0) >= 1);
+      document.getElementById("islandIncomeText").textContent = `+${(tier.income * (metAll ? 1 : 0.45)).toFixed(1)} Fl/s`;
+
+      const stockGrid = document.getElementById("stockGrid");
+      stockGrid.innerHTML = Object.entries(GOODS)
+        .filter(([k]) => (isle.stock[k] || 0) > 0.05 || demand.includes(k) || WORKSHOP_DEFS[isleId].some(w => w.out === k))
+        .map(([k, g]) => `
+          <div class="stock-item">
+            <div class="stock-label sans"><span>${g.icon} ${g.name}</span></div>
+            <div class="stock-val">${Math.floor(isle.stock[k] || 0)}</div>
+          </div>
+        `).join("");
+
+      document.getElementById("demandTierName").textContent = tier.name;
+      document.getElementById("demandList").innerHTML = demand.map(g => {
+        const ok = (isle.stock[g] || 0) >= 1;
+        return `<span class="demand-chip ${ok ? "met" : "short"}">${GOODS[g].icon} ${GOODS[g].name} ${ok ? "✓" : "!"}</span>`;
+      }).join("");
+
+      const tierBtn = document.getElementById("upgradeTierBtn");
+      const nextTier = TIERS[isle.tier + 1];
+      if (!nextTier) {
+        tierBtn.style.display = "none";
+        document.getElementById("tierNote").textContent = "Maximum tier reached.";
+      } else {
+        tierBtn.style.display = "inline-block";
+        tierBtn.textContent = `Advance to ${nextTier.name} (${nextTier.cost} Fl)`;
+        tierBtn.disabled = !(metAll && state.florins >= nextTier.cost);
+        document.getElementById("tierNote").textContent = metAll ? "Ready to charter next tier." : "Supply all demanded goods first.";
+      }
+
+      const wsList = document.getElementById("workshopList");
+      wsList.innerHTML = WORKSHOP_DEFS[isleId].map(def => {
+        const ws = isle.workshops[def.id];
+        const status = workshopStatus[def.id] || "running";
+        const pipClass = !ws.active ? "paused" : status === "starved" ? "starved" : "";
+        const inText = Object.entries(def.in).map(([k, q]) => `${q} ${GOODS[k].name}`).join(" + ");
+        const recipeText = inText ? `${inText} → ${def.outQty} ${GOODS[def.out].name}` : `Harvests ${GOODS[def.out].name}`;
+        const upgCost = Math.round(def.baseCost * ws.level * 1.15);
+        return `
+          <div class="workshop-row">
+            <div class="ws-info">
+              <div class="ws-name"><span class="pip ${pipClass}"></span>${def.name} <span class="mono sans" style="font-size:0.75rem; color:var(--ink-muted);">Lv.${ws.level}</span></div>
+              <div class="ws-recipe sans">${recipeText}${status === "starved" ? " · <em>Missing input</em>" : status === "full" ? " · <em>Warehouse full</em>" : ""}</div>
+            </div>
+            <div class="ws-actions sans">
+              <button class="btn btn-toggle" onclick="toggleWorkshop('${isleId}', '${def.id}')">${ws.active ? "Pause" : "Resume"}</button>
+              <button class="btn" onclick="upgradeWorkshop('${isleId}', '${def.id}', ${upgCost})" ${state.florins < upgCost ? "disabled" : ""}>Upg · ${upgCost} Fl</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleWorkshop(isleId, wsId) {
+      const ws = state.islands[isleId].workshops[wsId];
+      ws.active = !ws.active;
+      saveState();
+      renderUI();
+    }
+
+    function upgradeWorkshop(isleId, wsId, cost) {
+      if (state.florins < cost) return;
+      state.florins -= cost;
+      state.islands[isleId].workshops[wsId].level += 1;
+      saveState();
+      renderUI();
+    }
+
+    function openStampsModal() {
+      const grid = document.getElementById("stampGrid");
+      grid.innerHTML = STAMPS.map(s => `
+        <div class="stamp ${state.stamps[s.id] ? "earned" : ""}">
+          <div class="stamp-title">${state.stamps[s.id] ? "★ " : ""}${s.title}</div>
+          <div class="stamp-desc">${s.desc}</div>
+        </div>
+      `).join("");
+      document.getElementById("stampsModal").classList.add("open");
+    }
+
+    function closeStampsModal() {
+      document.getElementById("stampsModal").classList.remove("open");
+    }
+
+    document.getElementById("stampsBtn").onclick = openStampsModal;
+    document.getElementById("upgradeHoldBtn").onclick = () => {
+      const cost = Math.round(60 * (state.ship.capacity / 6 - 1));
+      if (state.florins < cost) return;
+      state.florins -= cost;
+      state.ship.capacity += 6;
+      saveState();
+      renderUI();
+    };
+    document.getElementById("upgradeSailsBtn").onclick = () => {
+      const cost = Math.round(70 * state.ship.speedLevel);
+      if (state.florins < cost) return;
+      state.florins -= cost;
+      state.ship.speedLevel += 1;
+      saveState();
+      renderUI();
+    };
+    document.getElementById("upgradeTierBtn").onclick = () => {
+      const isle = state.islands[state.selectedIsland];
+      const next = TIERS[isle.tier + 1];
+      if (!next || state.florins < next.cost) return;
+      state.florins -= next.cost;
+      isle.tier += 1;
+      showToast(`${state.selectedIsland === "olea" ? "Olea Isle" : "Solis Atoll"} is now ${next.name}.`);
+      checkStamps();
+      saveState();
+      renderUI();
+    };
+    document.getElementById("resetBtn").onclick = () => {
+      if (!confirm("Reset your archipelago progress?")) return;
+      localStorage.removeItem(SAVE_KEY);
+      state = defaultState();
+      populateRouteSelects();
+      renderUI();
+    };
+
+    const elapsedSec = Math.min(3600, Math.max(0, (Date.now() - (state.lastSaved || Date.now())) / 1000));
+    if (elapsedSec > 5) {
+      const steps = Math.min(120, Math.ceil(elapsedSec / 3));
+      const stepDt = elapsedSec / steps;
+      for (let i = 0; i < steps; i++) simulateTick(stepDt);
+      showToast(`Ships sailed for ${Math.round(elapsedSec)}s while away.`);
+    }
+
+    populateRouteSelects();
+    renderUI();
+
+    let lastFrame = performance.now();
+    let uiTimer = 0;
+    let saveTimer = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.25, (now - lastFrame) / 1000);
+      lastFrame = now;
+      simulateTick(dt);
+      uiTimer += dt;
+      saveTimer += dt;
+      if (uiTimer >= 0.12) {
+        uiTimer = 0;
+        renderUI();
+      }
+      if (saveTimer >= 5) {
+        saveTimer = 0;
+        saveState();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
